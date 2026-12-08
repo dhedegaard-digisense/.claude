@@ -59,6 +59,8 @@
 - A `\u0000`-style escape written inside a heredoc becomes a **real control character** in the tool call, and the Bash tool refuses the whole command ("command contains control characters"). Use the Write tool for that file, or build the character in code (`String.fromCharCode(0)`).
 - `grep` in the tool shell is `ugrep`, which rejects an empty alternative (`=(|A|B)$` → `empty (sub)expression`) and makes a poll loop exit at once. Write `=$|=(A|B)$`, or call `/usr/bin/grep`.
 - Neither `timeout` nor `gtimeout` is installed on this machine (`command not found`), so a command needing a deadline must carry its own (`curl --max-time`, `AbortSignal.timeout`, the Bash tool's `timeout` param). BSD `cat` also has no `-A`.
+- `sed` in the tool shell is GNU sed: `sed -i '' …` fails ("can't read s/…") and leaves the file untouched. Use `sed -i …` or `/usr/bin/sed -i '' …`, and check the result before using the file.
+- A background loop that rereads an input file each iteration sees later edits to it. Give each background job its own input files.
 - An unmatched glob aborts the whole command in zsh (`no matches found`), so `rm -f "$dir"/*.png && …` dies when no PNGs exist and the rest of the `&&` chain never runs. Use `find "$dir" -name '*.png' -delete`.
 - zsh does not word-split unquoted `$var`: `F="a.ts b.ts"; npx eslint $F` passes ONE path ("No files matching the pattern"). Use an array — `F=(a.ts b.ts); npx eslint "${F[@]}"`.
 - `?` is a glob too: an unquoted URL with a query string (`for u in https://…?lang=da`) dies with `no matches found`. Single-quote URLs.
